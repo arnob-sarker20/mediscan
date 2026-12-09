@@ -15,83 +15,187 @@
 <link rel="icon" type="image/png" href="assets/icon-192.png"/>
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
 <title>MediScan BD — Static</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
-:root{--bg:#f6f8f7;--card:#fff;--text:#0f1f1c;--muted:#5b6b67;--teal:#0e7a6d;--teal2:#0a5c52;--line:#e2e8e6;--amber:#fff7e6;--amberText:#7a4a00;--chip:#e6f4f1;--nav:#fff;--shadow:0 4px 20px rgba(0,0,0,.06);--navH:76px}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1514;--card:#16201e;--text:#eef6f4;--muted:#a7bab5;--line:#243532;--chip:#1c2f2c;--nav:#121c1a;--amber:#2a2110;--amberText:#ffd38a}}
-*{box-sizing:border-box}html,body{overflow-x:hidden;width:100%}
-html{scroll-padding-bottom:calc(var(--navH) + 32px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(var(--navH) + 48px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+:root{
+  color-scheme:light dark;
+  --bg:#FAF6EE; --bgSoft:#F3EEE1;
+  --card:#FFFFFF; --glass:rgba(255,254,250,.82);
+  --text:#182420; --muted:#5F6F66;
+  --teal:#0B6B57; --tealDeep:#07493B; --tealDark:#0A4A3C; --emerald:#17A374;
+  --mint:#E3EFE3; --mintSoft:#EFF5EC; --sage:#9DBFA6;
+  --amber:#B26A00; --amberSoft:#FBF0DA;
+  --coral:#C8502E; --coralBg:#FBEAE2; --coralText:#93350F;
+  --line:#E6DFCE; --lineSoft:#EFE9DA;
+  --packBg:#F2F6EE;
+  --shadow:0 1px 2px rgba(24,36,32,.05),0 10px 30px -12px rgba(24,36,32,.14);
+  --shadowLg:0 2px 4px rgba(24,36,32,.05),0 24px 48px -16px rgba(7,73,59,.22);
+  --navGlass:rgba(255,254,250,.88);
+  --navH:78px;
+  --r-lg:22px; --r-md:16px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0B120E; --bgSoft:#101711;
+    --card:#151D17; --glass:rgba(18,26,20,.85);
+    --text:#EDF3EC; --muted:#9DB1A2;
+    --teal:#2DBE97; --tealDeep:#7FD8BE; --emerald:#2DBE97;
+    --mint:#1B2A20; --mintSoft:#16221A; --sage:#5E8271;
+    --amber:#E8A33D; --amberSoft:#2A2110;
+    --coral:#F0936F; --coralBg:#2C1A11; --coralText:#FFB59B;
+    --line:#263329; --lineSoft:#1E2A21;
+    --packBg:#131B15;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -12px rgba(0,0,0,.55);
+    --shadowLg:0 2px 4px rgba(0,0,0,.4),0 24px 48px -16px rgba(0,0,0,.6);
+    --navGlass:rgba(13,19,15,.9);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overflow-x:hidden;width:100%}
+html{scroll-padding-bottom:calc(var(--navH) + 40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body{margin:0;font-family:"Manrope","Hind Siliguri",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(var(--navH) + 56px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 button,input,select{font:inherit}button{min-height:48px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+::selection{background:var(--mint);color:var(--tealDeep)}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px 32px;width:100%}
-.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
-.topin{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;max-width:1100px;margin:0 auto;gap:12px}
-.logo{font-weight:900;font-size:22px;letter-spacing:-.02em}.logo span{color:var(--teal)}
-.lang{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;overflow:hidden}
-.lang button{border:0;background:transparent;padding:0 16px;font-weight:700;cursor:pointer}
-.lang button.on{background:var(--teal);color:#fff}
-.hero{background:var(--teal);color:#fff;border-radius:20px;padding:16px;margin:12px 0}
-.hero h1{font-size:24px;line-height:1.05;margin:0 0 6px}.hero p{opacity:.92;line-height:1.5;margin:0}
-.heroBtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.btn{border:0;border-radius:14px;padding:0 18px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;text-decoration:none}
-.btnW{background:#fff;color:var(--teal2)}.btnO{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35)}.btnT{background:var(--teal);color:#fff}.btnL{background:var(--card);border:1px solid var(--line);color:var(--text)}
-.searchBox{display:flex;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:6px;margin:14px 0}
-.searchBox input{flex:1;border:0;outline:0;background:transparent;font-size:17px;padding:0 10px;min-width:0;color:var(--text)}
+
+/* ---------- Header ---------- */
+.top{position:sticky;top:0;z-index:40;background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid var(--lineSoft)}
+.topin{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;max-width:1100px;margin:0 auto;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.logoMark{width:36px;height:36px;border-radius:11px;background:var(--teal);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 6px 14px -4px rgba(11,107,87,.5)}
+.logoMark svg{width:20px;height:20px;display:block}
+.logo b{font-weight:800}.logo .bd{color:var(--teal)}
+.badge{font-size:10px;font-weight:800;letter-spacing:.08em;background:var(--mint);color:var(--tealDeep);padding:4px 8px;border-radius:999px}
+.lang{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.lang button{border:0;background:transparent;padding:0 15px;font-weight:700;cursor:pointer;border-radius:999px;min-height:40px;color:var(--muted)}
+.lang button.on{background:var(--teal);color:#fff;box-shadow:0 4px 10px -3px rgba(11,107,87,.5)}
+
+/* ---------- Hero with 3D canvas ---------- */
+.hero{position:relative;overflow:hidden;background:var(--tealDark);color:#fff;border-radius:28px;margin:16px 0 18px;box-shadow:var(--shadowLg);isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 120% at 88% -10%,rgba(64,196,152,.38),rgba(64,196,152,0) 55%),radial-gradient(70% 90% at -10% 110%,rgba(157,191,166,.20),rgba(157,191,166,0) 60%);z-index:0}
+#hero3d{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none}
+.heroInner{position:relative;z-index:2;padding:30px 26px 26px;max-width:600px}
+.heroKicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#BFE8D6;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);padding:6px 12px;border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.heroKicker i{width:7px;height:7px;border-radius:50%;background:#4ADE9E;display:block}
+.hero h1{font-size:clamp(30px,5.2vw,46px);line-height:1.06;margin:16px 0 10px;font-weight:800;letter-spacing:-.025em}
+.hero p{color:rgba(255,255,255,.86);line-height:1.6;margin:0;font-size:16px;max-width:46ch}
+.heroBtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn{border:0;border-radius:14px;padding:0 18px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;text-decoration:none;font-size:15px;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.btn svg{width:19px;height:19px;flex-shrink:0}
+.btn:active{transform:scale(.98)}
+.btnW{background:#fff;color:var(--tealDeep);box-shadow:0 10px 22px -8px rgba(0,0,0,.35)}
+.btnO{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.btnT{background:var(--teal);color:#fff;box-shadow:0 10px 20px -8px rgba(11,107,87,.55)}
+.btnL{background:var(--card);border:1px solid var(--line);color:var(--text);box-shadow:var(--shadow)}
+.pwaRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px;border-top:1px solid rgba(255,255,255,.22);padding-top:14px}
+.pwaStatus{font-size:13px;font-weight:600;color:rgba(255,255,255,.92);line-height:1.45;flex:1;min-width:180px}
+.btnInstall{display:none;background:#fff;color:var(--tealDeep);border:0;border-radius:999px;padding:0 16px;min-height:44px;font-weight:800;cursor:pointer;align-items:center;gap:7px}
+.btnInstall.on{display:inline-flex}
+@media(max-width:640px){.heroInner{padding:24px 18px 20px}#hero3d{opacity:.5}}
+
+/* ---------- Search ---------- */
+.searchBox{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px;margin:14px 0;box-shadow:var(--shadow);transition:border-color .18s ease,box-shadow .18s ease}
+.searchBox:focus-within{border-color:var(--teal);box-shadow:0 0 0 4px rgba(11,107,87,.13),var(--shadow)}
+.searchBox input{flex:1;border:0;outline:0;background:transparent;font-size:16px;padding:0 10px;min-width:0;color:var(--text)}
+.searchBox input::placeholder{color:var(--muted)}
+
+/* ---------- Stats ---------- */
 .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}.stat b{font-size:20px;display:block}.stat span{font-size:13px;color:var(--muted)}
-h2{font-size:21px;margin:22px 0 10px}h3{margin:0}
-.chips{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px;margin-bottom:8px;scroll-margin-bottom:calc(var(--navH) + 40px)}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 14px;cursor:pointer;font-weight:600;min-height:44px}
-.chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.stat{background:var(--card);border:1px solid var(--lineSoft);border-radius:18px;padding:16px 10px;text-align:center;box-shadow:var(--shadow)}
+.stat b{font-size:24px;display:block;font-weight:800;letter-spacing:-.02em;color:var(--tealDeep)}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:600}
+
+/* ---------- Sections & chips ---------- */
+h2{font-size:21px;margin:26px 0 12px;font-weight:800;letter-spacing:-.02em}
+h3{margin:0}
+.pageTitle{display:flex;align-items:center;gap:10px;font-size:25px;margin:20px 0 12px}
+.pageTitle .ptIco{width:40px;height:40px;border-radius:13px;background:var(--mint);color:var(--tealDeep);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.pageTitle .ptIco svg{width:21px;height:21px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:14px;margin-bottom:10px;scroll-margin-bottom:calc(var(--navH) + 56px)}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:10px 16px;cursor:pointer;font-weight:700;font-size:14px;min-height:44px;box-shadow:0 1px 2px rgba(24,36,32,.04);transition:background .15s ease,color .15s ease,border-color .15s ease}
+.chip.on{background:var(--teal);color:#fff;border-color:var(--teal);box-shadow:0 8px 16px -6px rgba(11,107,87,.5)}
+
+/* ---------- Medicine cards ---------- */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(min-width:700px){.grid{grid-template-columns:1fr 1fr 1fr}.hero h1{font-size:40px}}
+@media(min-width:700px){.grid{grid-template-columns:1fr 1fr 1fr}}
 @media(min-width:980px){.grid{grid-template-columns:1fr 1fr 1fr 1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;text-align:left;width:100%;padding:0}
-.packWrap{position:relative;height:150px;background:#fff;border-bottom:1px solid var(--line)}
-.packImg{width:100%;height:100%;object-fit:contain;display:block;padding:8px}
+.card{background:var(--card);border:1px solid var(--lineSoft);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;text-align:left;width:100%;padding:0;color:var(--text);transition:transform .22s ease,box-shadow .22s ease}
+@media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:var(--shadowLg)}}
+.packWrap{position:relative;height:150px;background:var(--packBg);border-bottom:1px solid var(--lineSoft)}
+.packImg{width:100%;height:100%;object-fit:contain;display:block;padding:10px}
 .packFallback{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:10px;text-align:center}
-.packFallback b{font-size:18px;line-height:1.1}.packFallback span{font-size:12px;opacity:.9}
-.packTag{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);color:#fff;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:700;z-index:2}
-.rxTag{position:absolute;top:8px;left:8px;background:#b91c1c;color:#fff;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;z-index:2}
-.cardBody{padding:12px}.cardBody p{margin:4px 0;color:var(--muted);font-size:13px;line-height:1.4}.price{color:var(--teal);font-weight:900;font-size:16px}
-.fav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;cursor:pointer;flex-shrink:0;color:var(--text)}
+.packFallback b{font-size:18px;line-height:1.1}.packFallback span{font-size:12px;opacity:.92}
+.packTag{position:absolute;top:8px;right:8px;background:rgba(20,26,22,.62);color:#fff;padding:4px 9px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.04em;z-index:2;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.rxTag{position:absolute;top:8px;left:8px;background:#C8401F;color:#fff;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;z-index:2;box-shadow:0 4px 10px -3px rgba(200,64,31,.6)}
+.cardBody{padding:13px 14px 15px}.cardBody p{margin:4px 0;color:var(--muted);font-size:13px;line-height:1.45}
+.cardBody h3{letter-spacing:-.01em}
+.price{color:var(--amber)!important;font-weight:800;font-size:16.5px!important;margin-top:7px!important}
+.fav{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:19px;cursor:pointer;flex-shrink:0;color:var(--coral);box-shadow:0 2px 6px rgba(24,36,32,.06);transition:transform .15s ease}
+.fav:active{transform:scale(.9)}
+
+/* ---------- Views / bottom nav ---------- */
 .view{display:none}.view.on{display:block}
-.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--nav);border-top:1px solid var(--line);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--navGlass);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-top:1px solid var(--lineSoft);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));box-shadow:0 -8px 28px -14px rgba(24,36,32,.18)}
 .bottomIn{max-width:640px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr 1fr}
-.navBtn{border:0;background:transparent;padding:10px 4px 8px;cursor:pointer;color:var(--muted);font-size:12px;font-weight:700;line-height:1.2;min-height:64px}
-.navBtn.on{color:var(--teal)}.navBtn i{font-style:normal;font-size:22px;display:block}
-.warn{background:var(--amber);color:var(--amberText);border-radius:14px;padding:14px;line-height:1.55;font-size:14px;margin:12px 0;border:1px solid #f2d492}
-.sym{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px;width:100%;text-align:left;cursor:pointer;color:var(--text)}
-.detail{background:var(--card);border-radius:20px;overflow:hidden;border:1px solid var(--line)}
-.detailPack{position:relative;height:280px;background:#fff}
-.detailPack .packImg{padding:16px}
+.navBtn{position:relative;border:0;background:transparent;padding:9px 4px 7px;cursor:pointer;color:var(--muted);font-size:12px;font-weight:700;line-height:1.25;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.navBtn svg{width:23px;height:23px;display:block}
+.navBtn.on{color:var(--teal)}
+.navBtn.on::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:28px;height:3.5px;border-radius:0 0 5px 5px;background:var(--teal)}
+
+/* ---------- Warning / info (soft coral) ---------- */
+.warn{background:var(--coralBg);color:var(--coralText);border-radius:16px;padding:14px 16px;line-height:1.6;font-size:14px;margin:12px 0;border:1px solid rgba(200,80,46,.22)}
+.warn b{color:var(--coralText)}
+
+/* ---------- Symptom guide ---------- */
+.sym{position:relative;background:var(--card);border:1px solid var(--lineSoft);border-radius:18px;padding:16px 42px 16px 16px;margin-bottom:10px;width:100%;text-align:left;cursor:pointer;color:var(--text);box-shadow:var(--shadow);transition:transform .2s ease,box-shadow .2s ease}
+@media(hover:hover){.sym:hover{transform:translateY(-2px);box-shadow:var(--shadowLg)}}
+.sym::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:26px;font-weight:700;color:var(--sage)}
+
+/* ---------- Detail ---------- */
+.detail{background:var(--card);border-radius:24px;overflow:hidden;border:1px solid var(--lineSoft);box-shadow:var(--shadowLg)}
+.detailPack{position:relative;height:280px;background:var(--packBg)}
+.detailPack .packImg{padding:18px}
 .detailPack .packFallback{font-size:18px}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.kv{grid-template-columns:1fr}}
-.kv div{background:var(--bg);border-radius:12px;padding:12px}.kv span{font-size:12px;color:var(--muted);display:block}.kv b{font-size:15px}
-.listRow{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;width:100%;text-align:left;cursor:pointer;color:var(--text)}
-.thumb{position:relative;width:58px;height:58px;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;text-align:center;flex-shrink:0;padding:4px;line-height:1.1;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}@media(max-width:520px){.kv{grid-template-columns:1fr}}
+.kv div{background:var(--mintSoft);border:1px solid var(--lineSoft);border-radius:14px;padding:12px 14px}
+.kv span{font-size:12px;color:var(--muted);display:block;font-weight:600;margin-bottom:2px}
+.kv b{font-size:15.5px}
+
+/* ---------- Saved list rows ---------- */
+.listRow{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--lineSoft);border-radius:16px;padding:12px;margin-bottom:8px;width:100%;text-align:left;cursor:pointer;color:var(--text);box-shadow:var(--shadow)}
+.thumb{position:relative;width:58px;height:58px;border-radius:13px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;text-align:center;flex-shrink:0;padding:4px;line-height:1.1;overflow:hidden;background:var(--packBg);border:1px solid var(--lineSoft)}
 .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:3px}
+
+/* ---------- Scan ---------- */
 input[type=file]{width:100%}
-.scanBox{border:2px dashed var(--teal);border-radius:18px;padding:18px;text-align:center;background:var(--chip)}
-.progress{height:10px;background:var(--line);border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;background:var(--teal);width:0%}
-.empty{text-align:center;padding:28px 16px;color:var(--muted);line-height:1.6}
-.footerNote{font-size:13px;color:var(--muted);line-height:1.6;padding:18px 0 8px}
-.offlineBar{display:none;background:#7a2e0e;color:#ffe8d6;padding:10px 16px;font-size:14px;font-weight:700;line-height:1.5;text-align:center}
+.scanBox{border:1.5px dashed var(--sage);border-radius:22px;padding:20px;text-align:center;background:var(--mintSoft)}
+.progress{height:10px;background:var(--line);border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--teal);width:0%;border-radius:999px;transition:width .2s ease}
+.empty{text-align:center;padding:30px 16px;color:var(--muted);line-height:1.6}
+.footerNote{font-size:13px;color:var(--muted);line-height:1.65;padding:20px 0 8px}
+
+/* ---------- Offline bar ---------- */
+.offlineBar{display:none;background:#8C3A1F;color:#FFE9DC;padding:11px 16px;font-size:14px;font-weight:700;line-height:1.5;text-align:center}
 .offlineBar.on{display:block}
 .offlineBar b{color:#fff}
-.pwaRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;border-top:1px solid rgba(255,255,255,.28);padding-top:12px}
-.pwaStatus{font-size:13px;font-weight:600;opacity:.95;line-height:1.45;flex:1;min-width:180px}
-.btnInstall{display:none;background:#fff;color:var(--teal2);border:0;border-radius:999px;padding:0 16px;min-height:44px;font-weight:800;cursor:pointer}
-.btnInstall.on{display:inline-flex;align-items:center}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
 </style>
 </head>
 <body>
-<header class="top"><div class="topin"><div class="logo">MediScan <span>BD</span> <small style="font-size:11px;background:#e6f4f1;color:#0a5c52;padding:4px 7px;border-radius:999px">STATIC</small></div><div class="lang"><button id="btnEN" class="on" onclick="setLang('en')">EN</button><button id="btnBN" onclick="setLang('bn')">বাংলা</button></div></div></header>
+<header class="top"><div class="topin"><div class="logo"><span class="logoMark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M9 3.5h6v6h6v6h-6v6H9v-6H3v-6h6v-6z" fill="#fff" transform="scale(0.92) translate(1 1)"/></svg></span><span><b>MediScan</b> <span class="bd">BD</span></span><span class="badge">STATIC</span></div><div class="lang"><button id="btnEN" class="on" onclick="setLang('en')">EN</button><button id="btnBN" onclick="setLang('bn')">বাংলা</button></div></div></header>
 <div id="offlineBar" class="offlineBar" role="status"></div>
 
 <main class="wrap">
 <section id="view-home" class="view on">
-  <div class="hero"><h1 data-i="heroT">Find any medicine in Bangladesh</h1><p data-i="heroP">Search by name, scan a pack photo with real OCR, see price, uses &amp; cheaper alternatives.</p><div class="heroBtns"><button class="btn btnW" onclick="go('scan')">📷 <span data-i="scan">Scan Medicine</span></button><button class="btn btnO" onclick="go('search')">🔍 <span data-i="search">Search</span></button></div><div class="pwaRow"><span class="pwaStatus" id="pwaStatus">…</span><button class="btnInstall" id="btnInstall" type="button">⬇ Install app</button></div></div>
+  <div class="hero"><canvas id="hero3d" aria-hidden="true"></canvas><div class="heroInner"><span class="heroKicker"><i></i>182 medicines · BDT prices · Works offline</span><h1 data-i="heroT">Find any medicine in Bangladesh</h1><p data-i="heroP">Search by name, scan a pack photo with real OCR, see price, uses &amp; cheaper alternatives.</p><div class="heroBtns"><button class="btn btnW" onclick="go('scan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> <span data-i="scan">Scan Medicine</span></button><button class="btn btnO" onclick="go('search')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> <span data-i="search">Search</span></button></div><div class="pwaRow"><span class="pwaStatus" id="pwaStatus">…</span><button class="btnInstall" id="btnInstall" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg> Install app</button></div></div></div>
   <div class="searchBox"><input id="homeQ" placeholder="Search: Napa, নাপা, Paracetamol, Beximco..." oninput="syncSearch(this.value)"><button class="btn btnT" style="min-height:48px" onclick="go('search')">Go</button></div>
   <div class="stats"><div class="stat"><b id="statCount">182</b><span data-i="medicines">Medicines</span></div><div class="stat"><b>180</b><span data-i="photos">Real pack photos</span></div><div class="stat"><b>11</b><span data-i="symptoms">Symptom guides</span></div></div>
   <h2 data-i="cats">Categories</h2><div class="chips" id="catChips"></div>
@@ -102,14 +206,14 @@ input[type=file]{width:100%}
 </section>
 
 <section id="view-scan" class="view">
-  <h2 style="font-size:26px">📷 <span data-i="scanTitle">Scan medicine pack</span></h2>
+  <h2 class="pageTitle"><span class="ptIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span data-i="scanTitle">Scan medicine pack</span></h2>
   <p style="color:var(--muted);line-height:1.6" data-i="scanP">Take a clear photo of the front of the strip / box. OCR runs in your browser — no server. The name is matched against the 182-medicine catalog.</p>
   <div class="warn" id="scanOfflineNote" style="display:none"></div>
   <div class="scanBox">
     <img id="preview" alt="" style="display:none;width:100%;max-height:320px;object-fit:contain;border-radius:12px;margin-bottom:12px">
     <input type="file" id="fileInput" accept="image/*" capture="environment" style="display:none" onchange="onFile(event)">
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
-      <button class="btn btnT" onclick="document.getElementById('fileInput').removeAttribute('capture');document.getElementById('fileInput').click()">📸 Camera / Gallery</button>
+      <button class="btn btnT" onclick="document.getElementById('fileInput').removeAttribute('capture');document.getElementById('fileInput').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Camera / Gallery</button>
       <button class="btn btnL" onclick="useDemo()">Try demo — Napa photo text</button>
     </div>
     <p id="scanStatus" style="font-weight:700;line-height:1.5"></p>
@@ -121,7 +225,7 @@ input[type=file]{width:100%}
 </section>
 
 <section id="view-search" class="view">
-  <h2 style="font-size:26px">🔍 <span data-i="search">Search medicines</span></h2>
+  <h2 class="pageTitle"><span class="ptIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><span data-i="search">Search medicines</span></h2>
   <div class="searchBox"><input id="searchQ" placeholder="Brand, generic, company, strength, Bangla name..." oninput="renderSearch()"></div>
   <div class="chips" id="filterChips"></div>
   <div id="symBanner"></div>
@@ -130,10 +234,10 @@ input[type=file]{width:100%}
 </section>
 
 <section id="view-saved" class="view">
-  <h2 style="font-size:26px">♥ <span data-i="saved">Saved &amp; History</span></h2>
+  <h2 class="pageTitle"><span class="ptIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></svg></span><span data-i="saved">Saved &amp; History</span></h2>
   <p style="color:var(--muted);line-height:1.6">Favourites and history are saved in this browser only (localStorage) — they work on Vercel / GitHub static hosting with no server.</p>
-  <h3 style="margin:16px 0 10px">⭐ Favourites</h3><div id="favList"></div>
-  <h3 style="margin:20px 0 10px">🕘 Recent history</h3><div id="histList"></div>
+  <h3 style="margin:16px 0 10px;font-size:17px">Favourites</h3><div id="favList"></div>
+  <h3 style="margin:20px 0 10px;font-size:17px">Recent history</h3><div id="histList"></div>
   <button class="btn btnL" onclick="clearAll()" style="margin-top:14px">Clear history &amp; favourites</button>
 </section>
 
@@ -143,10 +247,10 @@ input[type=file]{width:100%}
 </main>
 
 <nav class="bottom"><div class="bottomIn">
-<button class="navBtn on" data-nav="home" onclick="go('home')"><i>🏠</i><span data-i="home">Home</span></button>
-<button class="navBtn" data-nav="scan" onclick="go('scan')"><i>📷</i><span data-i="scan">Scan</span></button>
-<button class="navBtn" data-nav="search" onclick="go('search')"><i>🔍</i><span data-i="search">Search</span></button>
-<button class="navBtn" data-nav="saved" onclick="go('saved')"><i>♥</i><span data-i="saved">Saved</span></button>
+<button class="navBtn on" data-nav="home" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg><span data-i="home">Home</span></button>
+<button class="navBtn" data-nav="scan" onclick="go('scan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i="scan">Scan</span></button>
+<button class="navBtn" data-nav="search" onclick="go('search')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span data-i="search">Search</span></button>
+<button class="navBtn" data-nav="saved" onclick="go('saved')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></svg><span data-i="saved">Saved</span></button>
 </div></nav>
 
 <script>
@@ -226,7 +330,7 @@ var PWA_CACHE='mediscan-bd-v3';
 var deferredPrompt=null, pwaInstalled=false, preSaving=false, preDone=false, preOk=0, preTotal=0;
 function pwaT(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k}
 function pwaPhotoList(){var seen={},out=[];MEDS.forEach(function(m){if(m.pic&&!seen[m.pic]){seen[m.pic]=1;out.push('assets/'+m.pic)}});['assets/pack-antibiotic.webp','assets/pack-tablets.webp'].forEach(function(u){if(!seen[u]){seen[u]=1;out.push(u)}});return out}
-function pwaCoreList(){return ['./','./index.html','assets/manifest.webmanifest','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png','assets/sw.js','https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js']}
+function pwaCoreList(){return ['./','./index.html','assets/manifest.webmanifest','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png','assets/sw.js','https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js']}
 function updatePwaUI(){
   var bar=document.getElementById('offlineBar');
   if(bar){if(navigator.onLine){bar.classList.remove('on');bar.textContent=''}else{bar.textContent='📴 '+pwaT('offBar');bar.classList.add('on')}}
@@ -296,5 +400,162 @@ window.addEventListener('offline',updatePwaUI);
   else window.addEventListener('load',function(){setTimeout(precacheOffline,600)});
 })();
 </script>
+<script>
+/* ---- Hero 3D: floating capsules & tablets (Three.js, decorative) ----
+   Subtle medical still-life inside the hero: two-tone capsules, round
+   tablets, a small cross and soft bubbles. Gentle float + slow rotation,
+   pointer parallax on mouse and touch. Pauses off-screen / hidden tab,
+   renders a single still frame under prefers-reduced-motion, and quietly
+   does nothing when WebGL or the CDN is unavailable (e.g. offline). */
+(function(){
+  var canvas=document.getElementById('hero3d');
+  var hero=canvas?canvas.closest('.hero'):null;
+  if(!canvas||!hero||typeof THREE==='undefined')return;
+  var renderer;
+  try{
+    renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});
+  }catch(e){return}
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+
+  var scene=new THREE.Scene();
+  scene.fog=new THREE.Fog(0x0a4a3c,11,20);
+  var camera=new THREE.PerspectiveCamera(38,1,0.1,60);
+  camera.position.set(0,0,10.5);
+
+  scene.add(new THREE.HemisphereLight(0xeafff3,0x06382b,0.85));
+  var key=new THREE.DirectionalLight(0xffffff,0.95); key.position.set(5,7,7); scene.add(key);
+  var fill=new THREE.DirectionalLight(0xbfe8d2,0.35); fill.position.set(-6,-2,4); scene.add(fill);
+  scene.add(new THREE.AmbientLight(0xffffff,0.22));
+
+  function mat(color,rough,op){
+    var m=new THREE.MeshStandardMaterial({color:color,roughness:rough==null?0.32:rough,metalness:0.04});
+    if(op!=null){m.transparent=true;m.opacity=op}
+    return m;
+  }
+  function capsule(r,len,cTop,cBottom){
+    var g=new THREE.Group();
+    var cylT=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len/2,40),mat(cTop));
+    cylT.position.y=len/4;
+    var capT=new THREE.Mesh(new THREE.SphereGeometry(r,40,24,0,Math.PI*2,0,Math.PI/2),mat(cTop));
+    capT.position.y=len/2;
+    var cylB=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len/2,40),mat(cBottom));
+    cylB.position.y=-len/4;
+    var capB=new THREE.Mesh(new THREE.SphereGeometry(r,40,24,0,Math.PI*2,Math.PI/2,Math.PI/2),mat(cBottom));
+    capB.position.y=-len/2;
+    g.add(cylT,capT,cylB,capB);
+    return g;
+  }
+  function tablet(r,color){
+    var g=new THREE.Group();
+    var body=new THREE.Mesh(new THREE.CylinderGeometry(r,r,r*0.34,48),mat(color,0.38));
+    g.add(body);
+    var groove=new THREE.Mesh(new THREE.BoxGeometry(r*1.5,r*0.045,r*0.1),mat(0xd8ddd2,0.5));
+    groove.position.y=r*0.172;
+    g.add(groove);
+    return g;
+  }
+  function cross(s,color){
+    var g=new THREE.Group();
+    var m=mat(color,0.35);
+    var v=new THREE.Mesh(new THREE.BoxGeometry(s*0.34,s, s*0.3),m);
+    var h=new THREE.Mesh(new THREE.BoxGeometry(s,s*0.34,s*0.3),m);
+    g.add(v,h);
+    return g;
+  }
+
+  var rig=new THREE.Group(); scene.add(rig);
+  var floaters=[];
+  function add(obj,x,y,z,s,rz,rx,amp,spd){
+    obj.position.set(x,y,z);
+    obj.rotation.set(rx||0,0,rz||0);
+    if(s)obj.scale.setScalar(s);
+    obj.userData={y:y,amp:amp||0.16,spd:spd||0.7,ph:Math.random()*Math.PI*2,rs:(Math.random()*0.25+0.08)*(Math.random()<0.5?-1:1)};
+    rig.add(obj); floaters.push(obj);
+    return obj;
+  }
+  add(capsule(0.55,1.15,0xffffff,0x17a374), 2.5, 0.55,-0.4, 1.15, 0.7, 0.2, 0.18, 0.6);
+  add(capsule(0.40,0.85,0xf3e9d2,0xe0653a), 0.9,-1.15,-1.2, 1.0, -0.9, 0.3, 0.22, 0.8);
+  add(capsule(0.34,0.7,0xffffff,0x0b6b57), 3.6,-1.35,-1.8, 0.95, 2.4, -0.2, 0.2, 0.75);
+  add(tablet(0.62,0xffffff), 1.15, 1.55,-1.5, 1.0, 0, 1.05, 0.15, 0.65);
+  add(tablet(0.46,0xcfe6d2), 3.85, 1.35,-2.4, 1.0, 0, 0.9, 0.19, 0.85);
+  add(cross(0.62,0x9dbfa6), 0.35, 0.15,-2.8, 1.0, 0.3, 0.1, 0.14, 0.55);
+  var bubbleMat=mat(0xbfe8d2,0.15,0.4);
+  [[2.0,2.0,-2.2,0.13],[4.3,0.2,-1.0,0.09],[0.5,-2.0,-2.6,0.11],[3.1,2.3,-3.0,0.08]].forEach(function(b){
+    var s=new THREE.Mesh(new THREE.SphereGeometry(b[3],20,16),bubbleMat);
+    add(s,b[0],b[1],b[2],1,0,0,0.24,0.9);
+  });
+
+  function layout(){
+    var w=hero.clientWidth||canvas.clientWidth||1;
+    var h=hero.clientHeight||canvas.clientHeight||1;
+    renderer.setSize(w,h,false);
+    camera.aspect=w/h; camera.updateProjectionMatrix();
+    if(w<680){rig.position.set(0.55,0.75,0);rig.scale.setScalar(0.82);}
+    else{rig.position.set(0.4,0,0);rig.scale.setScalar(1);}
+  }
+  layout();
+
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tx=0,ty=0,cx=0,cy=0,running=false,visible=true,rafId=null;
+  function onPointer(e){
+    var r=hero.getBoundingClientRect();
+    var px=(e.touches&&e.touches[0])?e.touches[0].clientX:e.clientX;
+    var py=(e.touches&&e.touches[0])?e.touches[0].clientY:e.clientY;
+    tx=((px-r.left)/Math.max(r.width,1)-0.5)*2;
+    ty=((py-r.top)/Math.max(r.height,1)-0.5)*2;
+  }
+  hero.addEventListener('pointermove',onPointer,{passive:true});
+  hero.addEventListener('touchmove',onPointer,{passive:true});
+  hero.addEventListener('pointerleave',function(){tx=0;ty=0});
+
+  var clock=new THREE.Clock();
+  function frame(){
+    var t=clock.getElapsedTime();
+    for(var i=0;i<floaters.length;i++){
+      var o=floaters[i],u=o.userData;
+      o.position.y=u.y+Math.sin(t*u.spd+u.ph)*u.amp;
+      o.rotation.y+=u.rs*0.008;
+    }
+    rig.rotation.y+=0.0012;
+    cx+=(tx-cx)*0.045; cy+=(ty-cy)*0.045;
+    camera.position.x=cx*0.85;
+    camera.position.y=-cy*0.55;
+    camera.lookAt(1.4,0,0);
+    renderer.render(scene,camera);
+  }
+  function loop(){
+    if(!running)return;
+    frame();
+    rafId=requestAnimationFrame(loop);
+  }
+  function start(){
+    if(reduce){frame();return}
+    if(running)return;
+    running=true; loop();
+  }
+  function stop(){
+    running=false;
+    if(rafId)cancelAnimationFrame(rafId); rafId=null;
+  }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(en){
+      visible=en[0].isIntersecting;
+      if(visible&&!document.hidden)start(); else stop();
+    },{threshold:0.05}).observe(hero);
+  } else { start(); }
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden)stop(); else if(visible)start();
+  });
+  var rsz;
+  window.addEventListener('resize',function(){
+    clearTimeout(rsz);
+    rsz=setTimeout(function(){layout(); if(reduce||!running)frame();},120);
+  });
+  if(reduce){layout();frame();}
+})();
+</script>
+</body>
+
 </body>
 </html>
