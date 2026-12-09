@@ -4,7 +4,16 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="light dark"/>
-<link rel="icon" href="data:,"/>
+<meta name="description" content="Find any medicine in Bangladesh: search by name, scan a pack photo, see price, uses and cheaper alternatives. Works offline after the first visit."/>
+<meta name="theme-color" content="#0e7a6d" media="(prefers-color-scheme: light)"/>
+<meta name="theme-color" content="#0d1514" media="(prefers-color-scheme: dark)"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="MediScan BD"/>
+<link rel="manifest" href="assets/manifest.webmanifest"/>
+<link rel="icon" type="image/png" href="assets/icon-192.png"/>
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
 <title>MediScan BD — Static</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
@@ -67,14 +76,22 @@ input[type=file]{width:100%}
 .progress{height:10px;background:var(--line);border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;background:var(--teal);width:0%}
 .empty{text-align:center;padding:28px 16px;color:var(--muted);line-height:1.6}
 .footerNote{font-size:13px;color:var(--muted);line-height:1.6;padding:18px 0 8px}
+.offlineBar{display:none;background:#7a2e0e;color:#ffe8d6;padding:10px 16px;font-size:14px;font-weight:700;line-height:1.5;text-align:center}
+.offlineBar.on{display:block}
+.offlineBar b{color:#fff}
+.pwaRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;border-top:1px solid rgba(255,255,255,.28);padding-top:12px}
+.pwaStatus{font-size:13px;font-weight:600;opacity:.95;line-height:1.45;flex:1;min-width:180px}
+.btnInstall{display:none;background:#fff;color:var(--teal2);border:0;border-radius:999px;padding:0 16px;min-height:44px;font-weight:800;cursor:pointer}
+.btnInstall.on{display:inline-flex;align-items:center}
 </style>
 </head>
 <body>
 <header class="top"><div class="topin"><div class="logo">MediScan <span>BD</span> <small style="font-size:11px;background:#e6f4f1;color:#0a5c52;padding:4px 7px;border-radius:999px">STATIC</small></div><div class="lang"><button id="btnEN" class="on" onclick="setLang('en')">EN</button><button id="btnBN" onclick="setLang('bn')">বাংলা</button></div></div></header>
+<div id="offlineBar" class="offlineBar" role="status"></div>
 
 <main class="wrap">
 <section id="view-home" class="view on">
-  <div class="hero"><h1 data-i="heroT">Find any medicine in Bangladesh</h1><p data-i="heroP">Search by name, scan a pack photo with real OCR, see price, uses &amp; cheaper alternatives.</p><div class="heroBtns"><button class="btn btnW" onclick="go('scan')">📷 <span data-i="scan">Scan Medicine</span></button><button class="btn btnO" onclick="go('search')">🔍 <span data-i="search">Search</span></button></div></div>
+  <div class="hero"><h1 data-i="heroT">Find any medicine in Bangladesh</h1><p data-i="heroP">Search by name, scan a pack photo with real OCR, see price, uses &amp; cheaper alternatives.</p><div class="heroBtns"><button class="btn btnW" onclick="go('scan')">📷 <span data-i="scan">Scan Medicine</span></button><button class="btn btnO" onclick="go('search')">🔍 <span data-i="search">Search</span></button></div><div class="pwaRow"><span class="pwaStatus" id="pwaStatus">…</span><button class="btnInstall" id="btnInstall" type="button">⬇ Install app</button></div></div>
   <div class="searchBox"><input id="homeQ" placeholder="Search: Napa, নাপা, Paracetamol, Beximco..." oninput="syncSearch(this.value)"><button class="btn btnT" style="min-height:48px" onclick="go('search')">Go</button></div>
   <div class="stats"><div class="stat"><b id="statCount">182</b><span data-i="medicines">Medicines</span></div><div class="stat"><b>180</b><span data-i="photos">Real pack photos</span></div><div class="stat"><b>11</b><span data-i="symptoms">Symptom guides</span></div></div>
   <h2 data-i="cats">Categories</h2><div class="chips" id="catChips"></div>
@@ -87,6 +104,7 @@ input[type=file]{width:100%}
 <section id="view-scan" class="view">
   <h2 style="font-size:26px">📷 <span data-i="scanTitle">Scan medicine pack</span></h2>
   <p style="color:var(--muted);line-height:1.6" data-i="scanP">Take a clear photo of the front of the strip / box. OCR runs in your browser — no server. The name is matched against the 182-medicine catalog.</p>
+  <div class="warn" id="scanOfflineNote" style="display:none"></div>
   <div class="scanBox">
     <img id="preview" alt="" style="display:none;width:100%;max-height:320px;object-fit:contain;border-radius:12px;margin-bottom:12px">
     <input type="file" id="fileInput" accept="image/*" capture="environment" style="display:none" onchange="onFile(event)">
@@ -156,7 +174,7 @@ document.getElementById('statCount').textContent=MEDS.length;
 function fmt(n){return Number(n.toFixed(2)).toString()}
 function unitLabel(m){if(m.pack)return m.pack;if(m.form=='Syrup')return 'bottle';if(m.form=='Sachet')return 'sachet';return 'piece'}
 function priceLine(m){var s='৳'+fmt(m.price)+' / '+unitLabel(m);if(m.per>1)s+=' • ৳'+fmt(m.strip)+' / strip ('+m.per+')';return s}
-var I18N={en:{heroT:"Find any medicine in Bangladesh",heroP:"Search by name, scan a pack photo with real OCR, see price, uses & cheaper alternatives.",scan:"Scan Medicine",search:"Search",medicines:"Medicines",photos:"Real pack photos",symptoms:"Symptom guides",cats:"Categories",popular:"Popular medicines",symTitle:"Symptom guide — what is usually used?",warnT:"Not a prescription:",warnP:"This guide is for information only. Do not start a medicine only from this app. Consult a doctor or pharmacist, especially for children, pregnancy, or long-term illness.",home:"Home",saved:"Saved",scanTitle:"Scan medicine pack",scanP:"Take a clear photo of the front of the strip / box. OCR runs in your browser — no server. The name is matched against the 182-medicine catalog."},bn:{heroT:"বাংলাদেশের যেকোনো ওষুধ খুঁজুন",heroP:"নাম দিয়ে খুঁজুন, ছবি স্ক্যান করুন (আসল OCR), দাম, ব্যবহার ও সস্তা বিকল্প দেখুন।",scan:"ওষুধ স্ক্যান",search:"খুঁজুন",medicines:"ওষুধ",photos:"আসল প্যাকের ছবি",symptoms:"লক্ষণ গাইড",cats:"ক্যাটাগরি",popular:"জনপ্রিয় ওষুধ",symTitle:"লক্ষণ গাইড — সাধারণত কী ব্যবহার হয়?",warnT:"এটি প্রেসক্রিপশন নয়:",warnP:"এই গাইড শুধু তথ্যের জন্য। শুধু এই অ্যাপ দেখে ওষুধ শুরু করবেন না। ডাক্তার বা ফার্মাসিস্টের পরামর্শ নিন।",home:"হোম",saved:"সেভ করা",scanTitle:"ওষুধের প্যাক স্ক্যান করুন",scanP:"স্ট্রিপ / বাক্সের সামনের স্পষ্ট ছবি তুলুন। OCR আপনার ব্রাউজারেই চলবে — কোনো সার্ভার নেই।"}};
+var I18N={en:{heroT:"Find any medicine in Bangladesh",heroP:"Search by name, scan a pack photo with real OCR, see price, uses & cheaper alternatives.",scan:"Scan Medicine",search:"Search",medicines:"Medicines",photos:"Real pack photos",symptoms:"Symptom guides",cats:"Categories",popular:"Popular medicines",symTitle:"Symptom guide — what is usually used?",warnT:"Not a prescription:",warnP:"This guide is for information only. Do not start a medicine only from this app. Consult a doctor or pharmacist, especially for children, pregnancy, or long-term illness.",home:"Home",saved:"Saved",scanTitle:"Scan medicine pack",scanP:"Take a clear photo of the front of the strip / box. OCR runs in your browser — no server. The name is matched against the 182-medicine catalog.",offBar:"You're offline — search, medicine info, prices & the symptom guide still work.",offSaving:"Saving this app for offline use…",offReady:"✓ Offline ready — after this visit, search & medicine info work without internet. Add to Home Screen to install it.",offPartial:"Offline copy is partly saved — keep this page open a little longer, or visit once more with a good connection.",offNA:"Offline saving isn't available in this browser view — open the site in your browser to install it for offline use.",install:"⬇ Install app",installed:"✓ App installed — open MediScan BD from your home screen, even offline.",scanNeedNet:"Scan needs internet the first time: the OCR engine (Tesseract.js) has not been downloaded to this device yet. Connect once and complete a scan, and after that scanning can work offline. Search, medicine info and the symptom guide already work offline.",scanCached:"You're offline, but the OCR engine is already on this device, so scanning can still work — or just search by name.",scanFailOff:"The scan could not finish offline — the OCR engine was not fully cached yet. Connect to the internet once and complete a scan, then offline scans will work. Search still works offline.",scanLoadFail:"The OCR engine could not load. Check your internet connection and try again — search works without scanning."},bn:{heroT:"বাংলাদেশের যেকোনো ওষুধ খুঁজুন",heroP:"নাম দিয়ে খুঁজুন, ছবি স্ক্যান করুন (আসল OCR), দাম, ব্যবহার ও সস্তা বিকল্প দেখুন।",scan:"ওষুধ স্ক্যান",search:"খুঁজুন",medicines:"ওষুধ",photos:"আসল প্যাকের ছবি",symptoms:"লক্ষণ গাইড",cats:"ক্যাটাগরি",popular:"জনপ্রিয় ওষুধ",symTitle:"লক্ষণ গাইড — সাধারণত কী ব্যবহার হয়?",warnT:"এটি প্রেসক্রিপশন নয়:",warnP:"এই গাইড শুধু তথ্যের জন্য। শুধু এই অ্যাপ দেখে ওষুধ শুরু করবেন না। ডাক্তার বা ফার্মাসিস্টের পরামর্শ নিন।",home:"হোম",saved:"সেভ করা",scanTitle:"ওষুধের প্যাক স্ক্যান করুন",scanP:"স্ট্রিপ / বাক্সের সামনের স্পষ্ট ছবি তুলুন। OCR আপনার ব্রাউজারেই চলবে — কোনো সার্ভার নেই।",offBar:"আপনি অফলাইনে আছেন — সার্চ, ওষুধের তথ্য, দাম ও লক্ষণ গাইড এখনও কাজ করবে।",offSaving:"অফলাইনে ব্যবহারের জন্য অ্যাপটি সেভ করা হচ্ছে…",offReady:"✓ অফলাইনের জন্য তৈরি — এই ভিজিটের পর ইন্টারনেট ছাড়াই সার্চ ও ওষুধের তথ্য কাজ করবে। ইনস্টল করতে হোম স্ক্রিনে যোগ করুন।",offPartial:"অফলাইন কপি আংশিক সেভ হয়েছে — পেজটি আরেকটু খোলা রাখুন, অথবা ভালো সংযোগে আরেকবার আসুন।",offNA:"এই ব্রাউজার ভিউতে অফলাইন সেভ করা যাচ্ছে না — অফলাইনের জন্য ইনস্টল করতে সাইটটি আপনার ব্রাউজারে খুলুন।",install:"⬇ অ্যাপ ইনস্টল করুন",installed:"✓ অ্যাপ ইনস্টল হয়েছে — হোম স্ক্রিন থেকে MediScan BD খুলুন, অফলাইনেও চলবে।",scanNeedNet:"প্রথমবার স্ক্যান করতে ইন্টারনেট লাগবে: OCR ইঞ্জিন (Tesseract.js) এখনও এই ডিভাইসে ডাউনলোড হয়নি। একবার সংযোগ দিয়ে একটি স্ক্যান সম্পূর্ণ করুন, তারপর স্ক্যান অফলাইনেও কাজ করতে পারে। সার্চ, ওষুধের তথ্য ও লক্ষণ গাইড ইতিমধ্যে অফলাইনে কাজ করে।",scanCached:"আপনি অফলাইনে আছেন, কিন্তু OCR ইঞ্জিন এই ডিভাইসে আগেই আছে, তাই স্ক্যান এখনও কাজ করতে পারে — অথবা নাম লিখে সার্চ করুন।",scanFailOff:"অফলাইনে স্ক্যান শেষ করা যায়নি — OCR ইঞ্জিন এখনও পুরোপুরি ক্যাশ হয়নি। একবার ইন্টারনেটে সংযোগ দিয়ে একটি স্ক্যান সম্পূর্ণ করুন, তারপর অফলাইন স্ক্যান কাজ করবে। সার্চ এখনও অফলাইনে কাজ করে।",scanLoadFail:"OCR ইঞ্জিন লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন — স্ক্যান ছাড়াও সার্চ কাজ করে।"}};
 function setLang(l){LANG=l;document.getElementById('btnEN').classList.toggle('on',l=='en');document.getElementById('btnBN').classList.toggle('on',l=='bn');document.querySelectorAll('[data-i]').forEach(function(e){var k=e.getAttribute('data-i');if(I18N[l][k])e.textContent=I18N[l][k]});renderAll();if(document.getElementById('view-detail').classList.contains('on')&&window._detailId)openDetail(window._detailId,true)}
 function go(v){if(['home','scan','search','saved'].indexOf(v)>=0)lastView=v;document.querySelectorAll('.view').forEach(function(x){x.classList.remove('on')});document.getElementById('view-'+v).classList.add('on');document.querySelectorAll('.navBtn').forEach(function(b){b.classList.toggle('on',b.dataset.nav==v)});window.scrollTo(0,0);if(v=='saved')renderSaved()}
 function favs(){try{return JSON.parse(localStorage.getItem('msbd_fav')||'[]')}catch(e){return[]}}
@@ -189,11 +207,94 @@ function renderSaved(){var f=favs().map(function(id){return MEDS.find(function(m
 function clearAll(){localStorage.removeItem('msbd_fav');localStorage.removeItem('msbd_hist');renderSaved();renderAll()}
 function levenshtein(a,b){var dp=[];for(var i=0;i<=a.length;i++){dp.push([i])}for(var j=1;j<=b.length;j++)dp[0][j]=j;for(var i=1;i<=a.length;i++)for(var j=1;j<=b.length;j++)dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return dp[a.length][b.length]}
 function matchOCR(text){var t=norm(text);var scored=MEDS.map(function(m){var score=0;var b=norm(m.brand);if(t.indexOf(b)>=0)score+=100-b.length;if(t.indexOf(norm(m.generic))>=0)score+=60;if(t.indexOf(norm(m.strength))>=0)score+=20;var words=t.split(/[^a-z0-9\u0980-\u09FF]+/).filter(Boolean);words.forEach(function(w){if(w.length>2){var d=levenshtein(w,b.replace(/[^a-z0-9]/g,''));if(d<=2)score+=30-d*8;if(norm(m.bn).indexOf(w)>=0)score+=25}});return{m:m,score:score}}).filter(function(x){return x.score>10}).sort(function(a,b){return b.score-a.score});return scored}
-async function runOCR(file){var st=document.getElementById('scanStatus'),bar=document.getElementById('progBar'),wrap=document.getElementById('progWrap'),ot=document.getElementById('ocrText');st.textContent='Reading photo with OCR… please wait';wrap.style.display='block';try{var res=await Tesseract.recognize(file,'eng+ben',{logger:function(mm){if(mm.status=='recognizing text')bar.style.width=Math.round(mm.progress*100)+'%'}});var text=res.data.text;ot.style.display='block';ot.textContent='OCR read:\n'+text;var matches=matchOCR(text);showScanMatches(matches,text)}catch(e){st.textContent='OCR failed. Try a clearer, closer photo in good light.'}}
+async function runOCR(file){var st=document.getElementById('scanStatus'),bar=document.getElementById('progBar'),wrap=document.getElementById('progWrap'),ot=document.getElementById('ocrText');var T=I18N[LANG];if(typeof Tesseract=='undefined'){wrap.style.display='none';st.textContent=navigator.onLine?T.scanLoadFail:T.scanNeedNet;return}st.textContent='Reading photo with OCR… please wait';wrap.style.display='block';try{var res=await Tesseract.recognize(file,'eng+ben',{logger:function(mm){if(mm.status=='recognizing text')bar.style.width=Math.round(mm.progress*100)+'%'}});var text=res.data.text;ot.style.display='block';ot.textContent='OCR read:\n'+text;var matches=matchOCR(text);showScanMatches(matches,text)}catch(e){wrap.style.display='none';st.textContent=navigator.onLine?'OCR failed. Try a clearer, closer photo in good light.':T.scanFailOff}}
 function showScanMatches(matches,txt){var st=document.getElementById('scanStatus');var box=document.getElementById('scanResults');if(matches.length&&matches[0].score>=55){st.textContent='✅ Matched: '+matches[0].m.brand;box.innerHTML='<h2>Best match — tap to open</h2><div class="grid">'+matches.slice(0,4).map(function(x){return cardHTML(x.m)}).join('')+'</div>';openDetail(matches[0].m.id)}else if(matches.length){st.textContent='⚠️ Name not read clearly — closest matches below. Try a clearer photo.';box.innerHTML='<h2>Closest matches</h2><div class="grid">'+matches.slice(0,6).map(function(x){return cardHTML(x.m)}).join('')+'</div>'}else{st.textContent='⚠️ Could not read the medicine name clearly. Try a clearer, closer photo in good light.';box.innerHTML='<div class="warn">No confident match found. Keep the pack name large and flat, avoid glare, and scan again.</div>'}}
 function onFile(e){var f=e.target.files[0];if(!f)return;var url=URL.createObjectURL(f);var img=document.getElementById('preview');img.src=url;img.style.display='block';runOCR(f)}
 function useDemo(){var txt='NAPA 500 Paracetamol Beximco Pharmaceuticals';document.getElementById('ocrText').style.display='block';document.getElementById('ocrText').textContent='OCR read (demo):\n'+txt;showScanMatches(matchOCR(txt),txt)}
 renderAll();
+</script>
+<script>
+/* ---- Offline / PWA support -------------------------------------------
+   The whole catalog (all 182 medicines) is already embedded in this
+   page, so search, details, alternatives, prices, the symptom guide,
+   favourites and history work offline as soon as the app shell and
+   photos are saved. This script saves them into Cache Storage on the
+   first visit, registers the service worker (assets/sw.js, or sw.js
+   when a copy sits next to index.html on the host), and wires up the
+   install prompt and the offline banners. */
+var PWA_CACHE='mediscan-bd-v3';
+var deferredPrompt=null, pwaInstalled=false, preSaving=false, preDone=false, preOk=0, preTotal=0;
+function pwaT(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k}
+function pwaPhotoList(){var seen={},out=[];MEDS.forEach(function(m){if(m.pic&&!seen[m.pic]){seen[m.pic]=1;out.push('assets/'+m.pic)}});['assets/pack-antibiotic.webp','assets/pack-tablets.webp'].forEach(function(u){if(!seen[u]){seen[u]=1;out.push(u)}});return out}
+function pwaCoreList(){return ['./','./index.html','assets/manifest.webmanifest','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png','assets/sw.js','https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js']}
+function updatePwaUI(){
+  var bar=document.getElementById('offlineBar');
+  if(bar){if(navigator.onLine){bar.classList.remove('on');bar.textContent=''}else{bar.textContent='📴 '+pwaT('offBar');bar.classList.add('on')}}
+  var st=document.getElementById('pwaStatus');
+  if(st&&!preSaving){
+    if(pwaInstalled)st.textContent=pwaT('installed');
+    else if(!('caches' in window))st.textContent=pwaT('offNA');
+    else if(preDone)st.textContent=(preTotal&&preOk>=Math.floor(preTotal*0.6))?pwaT('offReady'):pwaT('offPartial');
+    else st.textContent=pwaT('offSaving');
+  }
+  var btn=document.getElementById('btnInstall');
+  if(btn)btn.textContent=pwaT('install');
+  var note=document.getElementById('scanOfflineNote');
+  if(note){
+    if(!navigator.onLine){note.style.display='block';note.textContent=(typeof Tesseract!='undefined')?pwaT('scanCached'):pwaT('scanNeedNet')}
+    else if(typeof Tesseract=='undefined'){note.style.display='block';note.textContent=pwaT('scanLoadFail')}
+    else note.style.display='none';
+  }
+}
+function cacheOne(cache,url){
+  return cache.add(url).then(function(){preOk++}).catch(function(){
+    if(url.indexOf('http')===0){return cache.add(new Request(url,{mode:'no-cors'})).then(function(){preOk++}).catch(function(){})}
+  });
+}
+function precacheOffline(){
+  if(!('caches' in window)){updatePwaUI();return}
+  var urls=pwaCoreList().concat(pwaPhotoList());
+  preTotal=urls.length;preOk=0;preSaving=true;updatePwaUI();
+  var st=document.getElementById('pwaStatus');
+  caches.open(PWA_CACHE).then(function(cache){
+    var i=0;
+    function batch(){
+      if(i>=urls.length){preSaving=false;preDone=true;updatePwaUI();return}
+      var slice=urls.slice(i,i+12);i+=slice.length;
+      Promise.all(slice.map(function(u){return cacheOne(cache,u)})).then(function(){
+        if(st)st.textContent=pwaT('offSaving')+' '+Math.round(i/urls.length*100)+'%';
+        batch();
+      });
+    }
+    batch();
+  }).catch(function(){preSaving=false;updatePwaUI()});
+}
+function registerSW(){
+  if(!('serviceWorker' in navigator))return;
+  var start=function(){
+    navigator.serviceWorker.register('assets/sw.js').catch(function(){/* Service worker unavailable in this view — the Cache Storage copy above still applies where the browser allows it. */});
+  };
+  if(document.readyState=='complete')start();else window.addEventListener('load',start);
+}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;var b=document.getElementById('btnInstall');if(b)b.classList.add('on')});
+window.addEventListener('appinstalled',function(){deferredPrompt=null;pwaInstalled=true;var b=document.getElementById('btnInstall');if(b)b.classList.remove('on');updatePwaUI()});
+window.addEventListener('online',updatePwaUI);
+window.addEventListener('offline',updatePwaUI);
+(function initPWA(){
+  var b=document.getElementById('btnInstall');
+  if(b)b.addEventListener('click',function(){
+    if(!deferredPrompt)return;
+    var showInstall=deferredPrompt.prompt;
+    showInstall.call(deferredPrompt);
+    deferredPrompt.userChoice.then(function(){deferredPrompt=null;b.classList.remove('on')});
+  });
+  ['btnEN','btnBN'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('click',function(){setTimeout(updatePwaUI,60)})});
+  if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)pwaInstalled=true;
+  updatePwaUI();
+  registerSW();
+  if(document.readyState=='complete')setTimeout(precacheOffline,600);
+  else window.addEventListener('load',function(){setTimeout(precacheOffline,600)});
+})();
 </script>
 </body>
 </html>
