@@ -58,7 +58,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{overflow-x:hidden;width:100%}
-html{scroll-padding-bottom:calc(var(--navH) + 40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+html{scroll-behavior:smooth;scroll-padding-top:86px;scroll-padding-bottom:calc(var(--navH) + 40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 body{margin:0;font-family:"Manrope","Hind Siliguri",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(var(--navH) + 56px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 button,input,select{font:inherit}button{min-height:48px}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
@@ -74,7 +74,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .logo b{font-weight:800}.logo .bd{color:var(--teal)}
 .badge{font-size:10px;font-weight:800;letter-spacing:.08em;background:var(--mint);color:var(--tealDeep);padding:4px 8px;border-radius:999px}
 .lang{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
-.lang button{border:0;background:transparent;padding:0 15px;font-weight:700;cursor:pointer;border-radius:999px;min-height:40px;color:var(--muted)}
+.lang button{border:0;background:transparent;padding:0 15px;font-weight:700;cursor:pointer;border-radius:999px;min-height:48px;color:var(--muted)}
 .lang button.on{background:var(--teal);color:#fff;box-shadow:0 4px 10px -3px rgba(11,107,87,.5)}
 
 /* ---------- Hero with 3D canvas ---------- */
@@ -87,18 +87,25 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .hero h1{font-size:clamp(30px,5.2vw,46px);line-height:1.06;margin:16px 0 10px;font-weight:800;letter-spacing:-.025em}
 .hero p{color:rgba(255,255,255,.86);line-height:1.6;margin:0;font-size:16px;max-width:46ch}
 .heroBtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.btn{border:0;border-radius:14px;padding:0 18px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;text-decoration:none;font-size:15px;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.btn{border:0;border-radius:999px;padding:0 22px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;text-decoration:none;font-size:15px;transition:transform .16s cubic-bezier(.34,1.4,.64,1),box-shadow .2s ease,background .18s ease}
 .btn svg{width:19px;height:19px;flex-shrink:0}
-.btn:active{transform:scale(.98)}
+.btn:active{transform:scale(.95)}
 .btnW{background:#fff;color:var(--tealDeep);box-shadow:0 10px 22px -8px rgba(0,0,0,.35)}
 .btnO{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .btnT{background:var(--teal);color:#fff;box-shadow:0 10px 20px -8px rgba(11,107,87,.55)}
 .btnL{background:var(--card);border:1px solid var(--line);color:var(--text);box-shadow:var(--shadow)}
 .pwaRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px;border-top:1px solid rgba(255,255,255,.22);padding-top:14px}
 .pwaStatus{font-size:13px;font-weight:600;color:rgba(255,255,255,.92);line-height:1.45;flex:1;min-width:180px}
-.btnInstall{display:none;background:#fff;color:var(--tealDeep);border:0;border-radius:999px;padding:0 16px;min-height:44px;font-weight:800;cursor:pointer;align-items:center;gap:7px}
+.btnInstall{display:none;background:#fff;color:var(--tealDeep);border:0;border-radius:999px;padding:0 18px;min-height:48px;font-weight:800;cursor:pointer;align-items:center;gap:7px}
 .btnInstall.on{display:inline-flex}
-@media(max-width:640px){.heroInner{padding:24px 18px 20px}#hero3d{opacity:.5}}
+.heroFallback{position:absolute;top:0;right:0;height:100%;width:min(300px,52%);z-index:1;pointer-events:none}
+.heroFallback svg{width:100%;height:100%;display:block}
+.hero.webgl-on .heroFallback{display:none}
+.fbFloat{animation:fbFloat 5.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.fbFloat.b{animation-duration:7s;animation-delay:-2s}
+.fbFloat.c{animation-duration:6.2s;animation-delay:-3.5s}
+@keyframes fbFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-9px) rotate(2.5deg)}}
+@media(max-width:640px){.heroInner{padding:24px 18px 22px;max-width:100%}#hero3d{opacity:.6}.heroFallback{width:47%;height:54%;opacity:.55}}
 
 /* ---------- Search ---------- */
 .searchBox{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px;margin:14px 0;box-shadow:var(--shadow);transition:border-color .18s ease,box-shadow .18s ease}
@@ -119,16 +126,20 @@ h3{margin:0}
 .pageTitle .ptIco{width:40px;height:40px;border-radius:13px;background:var(--mint);color:var(--tealDeep);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .pageTitle .ptIco svg{width:21px;height:21px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:14px;margin-bottom:10px;scroll-margin-bottom:calc(var(--navH) + 56px)}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:10px 16px;cursor:pointer;font-weight:700;font-size:14px;min-height:44px;box-shadow:0 1px 2px rgba(24,36,32,.04);transition:background .15s ease,color .15s ease,border-color .15s ease}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:10px 18px;cursor:pointer;font-weight:700;font-size:14px;min-height:48px;box-shadow:0 1px 2px rgba(24,36,32,.04);transition:background .15s ease,color .15s ease,border-color .15s ease,transform .15s ease}
+.chip:active{transform:scale(.95)}
 .chip.on{background:var(--teal);color:#fff;border-color:var(--teal);box-shadow:0 8px 16px -6px rgba(11,107,87,.5)}
 
 /* ---------- Medicine cards ---------- */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(min-width:700px){.grid{grid-template-columns:1fr 1fr 1fr}}
 @media(min-width:980px){.grid{grid-template-columns:1fr 1fr 1fr 1fr}}
-.card{background:var(--card);border:1px solid var(--lineSoft);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;text-align:left;width:100%;padding:0;color:var(--text);transition:transform .22s ease,box-shadow .22s ease}
-@media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:var(--shadowLg)}}
-.packWrap{position:relative;height:150px;background:var(--packBg);border-bottom:1px solid var(--lineSoft)}
+.card{background:var(--card);border:1px solid var(--lineSoft);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;text-align:left;width:100%;padding:0;color:var(--text);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px));transition:transform .3s cubic-bezier(.22,.8,.32,1),box-shadow .3s ease;transform-style:preserve-3d}
+@media(hover:hover){.card:hover{--ty:-4px;box-shadow:var(--shadowLg)}}
+.card:active{--ty:-5px}
+.card.in,.sym.in,.stat.in{animation:rvIn .55s cubic-bezier(.22,.8,.32,1) both}
+@keyframes rvIn{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+.packWrap{position:relative;height:168px;background:var(--packBg);border-bottom:1px solid var(--lineSoft)}
 .packImg{width:100%;height:100%;object-fit:contain;display:block;padding:10px}
 .packFallback{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:10px;text-align:center}
 .packFallback b{font-size:18px;line-height:1.1}.packFallback span{font-size:12px;opacity:.92}
@@ -137,11 +148,12 @@ h3{margin:0}
 .cardBody{padding:13px 14px 15px}.cardBody p{margin:4px 0;color:var(--muted);font-size:13px;line-height:1.45}
 .cardBody h3{letter-spacing:-.01em}
 .price{color:var(--amber)!important;font-weight:800;font-size:16.5px!important;margin-top:7px!important}
-.fav{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:19px;cursor:pointer;flex-shrink:0;color:var(--coral);box-shadow:0 2px 6px rgba(24,36,32,.06);transition:transform .15s ease}
+.fav{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:19px;cursor:pointer;flex-shrink:0;color:var(--coral);box-shadow:0 2px 6px rgba(24,36,32,.06);transition:transform .15s ease}
 .fav:active{transform:scale(.9)}
 
 /* ---------- Views / bottom nav ---------- */
-.view{display:none}.view.on{display:block}
+.view{display:none}.view.on{display:block;animation:viewIn .38s cubic-bezier(.22,.8,.32,1) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--navGlass);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-top:1px solid var(--lineSoft);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));box-shadow:0 -8px 28px -14px rgba(24,36,32,.18)}
 .bottomIn{max-width:640px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr 1fr}
 .navBtn{position:relative;border:0;background:transparent;padding:9px 4px 7px;cursor:pointer;color:var(--muted);font-size:12px;font-weight:700;line-height:1.25;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
@@ -222,7 +234,7 @@ input[type=color].colorPick{width:64px;height:48px;border:1px solid var(--line);
 .aRow .grow{flex:1;min-width:0}
 .aRow b{font-size:15px}
 .aRow small{color:var(--muted);display:block;line-height:1.4}
-.btnSm{min-height:42px;padding:0 14px;border-radius:11px;font-size:14px}
+.btnSm{min-height:48px;padding:0 18px;border-radius:999px;font-size:14px}
 .btnDanger{background:var(--coralBg);color:var(--coralText);border:1px solid rgba(200,80,46,.3)}
 .btnDanger.armed{background:#C8401F;color:#fff}
 .fbMsg{font-size:14px;font-weight:700;line-height:1.5;margin-top:10px;min-height:20px}
@@ -241,7 +253,7 @@ input[type=color].colorPick{width:64px;height:48px;border:1px solid var(--line);
 
 <main class="wrap">
 <section id="view-home" class="view on">
-  <div class="hero"><canvas id="hero3d" aria-hidden="true"></canvas><div class="heroInner"><span class="heroKicker"><i></i>182 medicines · BDT prices · Works offline</span><h1 data-i="heroT" id="heroTitle">Find any medicine in Bangladesh</h1><p data-i="heroP" id="heroSub">Search by name, scan a pack photo with real OCR, see price, uses &amp; cheaper alternatives.</p><div class="heroBtns"><button class="btn btnW" onclick="go('scan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> <span data-i="scan">Scan Medicine</span></button><button class="btn btnO" onclick="go('search')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> <span data-i="search">Search</span></button></div><div class="pwaRow"><span class="pwaStatus" id="pwaStatus">…</span><button class="btnInstall" id="btnInstall" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg> Install app</button></div></div></div>
+  <div class="hero"><div class="heroFallback" aria-hidden="true"><svg viewBox="0 0 300 320" preserveAspectRatio="xMidYMid meet" fill="none"><g class="fbFloat"><g transform="rotate(32 205 105)"><rect x="168" y="52" width="74" height="106" rx="37" fill="#ffffff"/><path d="M168 105h74v16a37 37 0 0 1-74 0z" fill="#17A374"/><rect x="168" y="98" width="74" height="14" fill="#0B6B57" opacity=".28"/></g></g><g class="fbFloat b"><circle cx="105" cy="215" r="34" fill="#F3E9D2"/><circle cx="105" cy="215" r="34" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/><rect x="76" y="212" width="58" height="5" rx="2.5" fill="#D8C9A3"/></g><g class="fbFloat c"><path d="M238 208h20v22h22v20h-22v22h-20v-22h-22v-20h22z" fill="#9DBFA6"/></g><g class="fbFloat b"><g transform="rotate(-24 88 84)"><rect x="62" y="46" width="52" height="76" rx="26" fill="#E0653A"/><path d="M62 84h52v12a26 26 0 0 1-52 0z" fill="#ffffff"/></g></g><circle cx="262" cy="52" r="7" fill="#BFE8D2" opacity=".55"/><circle cx="52" cy="160" r="5" fill="#BFE8D2" opacity=".45"/><circle cx="180" cy="272" r="6" fill="#BFE8D2" opacity=".5"/></svg></div><canvas id="hero3d" aria-hidden="true"></canvas><div class="heroInner"><span class="heroKicker"><i></i>182 medicines · BDT prices · Works offline</span><h1 data-i="heroT" id="heroTitle">Find any medicine in Bangladesh</h1><p data-i="heroP" id="heroSub">Search by name, scan a pack photo with real OCR, see price, uses &amp; cheaper alternatives.</p><div class="heroBtns"><button class="btn btnW" onclick="go('scan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> <span data-i="scan">Scan Medicine</span></button><button class="btn btnO" onclick="go('search')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> <span data-i="search">Search</span></button></div><div class="pwaRow"><span class="pwaStatus" id="pwaStatus">…</span><button class="btnInstall" id="btnInstall" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg> Install app</button></div></div></div>
   <div class="searchBox"><input id="homeQ" placeholder="Search: Napa, নাপা, Paracetamol, Beximco..." oninput="syncSearch(this.value)"><button class="btn btnT" style="min-height:48px" onclick="go('search')">Go</button></div>
   <div class="stats"><div class="stat"><b id="statCount">182</b><span data-i="medicines">Medicines</span></div><div class="stat"><b id="statPhotos">180</b><span data-i="photos">Real pack photos</span></div><div class="stat"><b>11</b><span data-i="symptoms">Symptom guides</span></div></div>
   <h2 data-i="cats">Categories</h2><div class="chips" id="catChips"></div>
@@ -484,7 +496,7 @@ function unitLabel(m){if(m.pack)return m.pack;if(m.form=='Syrup')return 'bottle'
 function priceLine(m){var s='৳'+fmt(m.price)+' / '+unitLabel(m);if(m.per>1)s+=' • ৳'+fmt(m.strip)+' / strip ('+m.per+')';return s}
 var I18N={en:{heroT:"Find any medicine in Bangladesh",heroP:"Search by name, scan a pack photo with real OCR, see price, uses & cheaper alternatives.",scan:"Scan Medicine",search:"Search",medicines:"Medicines",photos:"Real pack photos",symptoms:"Symptom guides",cats:"Categories",popular:"Popular medicines",symTitle:"Symptom guide — what is usually used?",warnT:"Not a prescription:",warnP:"This guide is for information only. Do not start a medicine only from this app. Consult a doctor or pharmacist, especially for children, pregnancy, or long-term illness.",home:"Home",saved:"Saved",scanTitle:"Scan medicine pack",scanP:"Take a clear photo of the front of the strip / box. OCR runs in your browser — no server. The name is matched against the 182-medicine catalog.",offBar:"You're offline — search, medicine info, prices & the symptom guide still work.",offSaving:"Saving this app for offline use…",offReady:"✓ Offline ready — after this visit, search & medicine info work without internet. Add to Home Screen to install it.",offPartial:"Offline copy is partly saved — keep this page open a little longer, or visit once more with a good connection.",offNA:"Offline saving isn't available in this browser view — open the site in your browser to install it for offline use.",install:"⬇ Install app",installed:"✓ App installed — open MediScan BD from your home screen, even offline.",scanNeedNet:"Scan needs internet the first time: the OCR engine (Tesseract.js) has not been downloaded to this device yet. Connect once and complete a scan, and after that scanning can work offline. Search, medicine info and the symptom guide already work offline.",scanCached:"You're offline, but the OCR engine is already on this device, so scanning can still work — or just search by name.",scanFailOff:"The scan could not finish offline — the OCR engine was not fully cached yet. Connect to the internet once and complete a scan, then offline scans will work. Search still works offline.",scanLoadFail:"The OCR engine could not load. Check your internet connection and try again — search works without scanning."},bn:{heroT:"বাংলাদেশের যেকোনো ওষুধ খুঁজুন",heroP:"নাম দিয়ে খুঁজুন, ছবি স্ক্যান করুন (আসল OCR), দাম, ব্যবহার ও সস্তা বিকল্প দেখুন।",scan:"ওষুধ স্ক্যান",search:"খুঁজুন",medicines:"ওষুধ",photos:"আসল প্যাকের ছবি",symptoms:"লক্ষণ গাইড",cats:"ক্যাটাগরি",popular:"জনপ্রিয় ওষুধ",symTitle:"লক্ষণ গাইড — সাধারণত কী ব্যবহার হয়?",warnT:"এটি প্রেসক্রিপশন নয়:",warnP:"এই গাইড শুধু তথ্যের জন্য। শুধু এই অ্যাপ দেখে ওষুধ শুরু করবেন না। ডাক্তার বা ফার্মাসিস্টের পরামর্শ নিন।",home:"হোম",saved:"সেভ করা",scanTitle:"ওষুধের প্যাক স্ক্যান করুন",scanP:"স্ট্রিপ / বাক্সের সামনের স্পষ্ট ছবি তুলুন। OCR আপনার ব্রাউজারেই চলবে — কোনো সার্ভার নেই।",offBar:"আপনি অফলাইনে আছেন — সার্চ, ওষুধের তথ্য, দাম ও লক্ষণ গাইড এখনও কাজ করবে।",offSaving:"অফলাইনে ব্যবহারের জন্য অ্যাপটি সেভ করা হচ্ছে…",offReady:"✓ অফলাইনের জন্য তৈরি — এই ভিজিটের পর ইন্টারনেট ছাড়াই সার্চ ও ওষুধের তথ্য কাজ করবে। ইনস্টল করতে হোম স্ক্রিনে যোগ করুন।",offPartial:"অফলাইন কপি আংশিক সেভ হয়েছে — পেজটি আরেকটু খোলা রাখুন, অথবা ভালো সংযোগে আরেকবার আসুন।",offNA:"এই ব্রাউজার ভিউতে অফলাইন সেভ করা যাচ্ছে না — অফলাইনের জন্য ইনস্টল করতে সাইটটি আপনার ব্রাউজারে খুলুন।",install:"⬇ অ্যাপ ইনস্টল করুন",installed:"✓ অ্যাপ ইনস্টল হয়েছে — হোম স্ক্রিন থেকে MediScan BD খুলুন, অফলাইনেও চলবে।",scanNeedNet:"প্রথমবার স্ক্যান করতে ইন্টারনেট লাগবে: OCR ইঞ্জিন (Tesseract.js) এখনও এই ডিভাইসে ডাউনলোড হয়নি। একবার সংযোগ দিয়ে একটি স্ক্যান সম্পূর্ণ করুন, তারপর স্ক্যান অফলাইনেও কাজ করতে পারে। সার্চ, ওষুধের তথ্য ও লক্ষণ গাইড ইতিমধ্যে অফলাইনে কাজ করে।",scanCached:"আপনি অফলাইনে আছেন, কিন্তু OCR ইঞ্জিন এই ডিভাইসে আগেই আছে, তাই স্ক্যান এখনও কাজ করতে পারে — অথবা নাম লিখে সার্চ করুন।",scanFailOff:"অফলাইনে স্ক্যান শেষ করা যায়নি — OCR ইঞ্জিন এখনও পুরোপুরি ক্যাশ হয়নি। একবার ইন্টারনেটে সংযোগ দিয়ে একটি স্ক্যান সম্পূর্ণ করুন, তারপর অফলাইন স্ক্যান কাজ করবে। সার্চ এখনও অফলাইনে কাজ করে।",scanLoadFail:"OCR ইঞ্জিন লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন — স্ক্যান ছাড়াও সার্চ কাজ করে।"}};
 function setLang(l){LANG=l;document.getElementById('btnEN').classList.toggle('on',l=='en');document.getElementById('btnBN').classList.toggle('on',l=='bn');document.querySelectorAll('[data-i]').forEach(function(e){var k=e.getAttribute('data-i');if(I18N[l][k])e.textContent=I18N[l][k]});renderAll();if(document.getElementById('view-detail').classList.contains('on')&&window._detailId)openDetail(window._detailId,true)}
-function go(v){if(['home','scan','search','saved'].indexOf(v)>=0)lastView=v;document.querySelectorAll('.view').forEach(function(x){x.classList.remove('on')});document.getElementById('view-'+v).classList.add('on');document.querySelectorAll('.navBtn').forEach(function(b){b.classList.toggle('on',b.dataset.nav==v)});window.scrollTo(0,0);if(v=='saved')renderSaved()}
+function go(v){if(['home','scan','search','saved'].indexOf(v)>=0)lastView=v;document.querySelectorAll('.view').forEach(function(x){x.classList.remove('on')});document.getElementById('view-'+v).classList.add('on');document.querySelectorAll('.navBtn').forEach(function(b){b.classList.toggle('on',b.dataset.nav==v)});window.scrollTo({top:0,left:0,behavior:'instant'});if(v=='saved')renderSaved()}
 function favs(){try{return JSON.parse(localStorage.getItem('msbd_fav')||'[]')}catch(e){return[]}}
 function hist(){try{return JSON.parse(localStorage.getItem('msbd_hist')||'[]')}catch(e){return[]}}
 function toggleFav(id,ev){if(ev)ev.stopPropagation();var f=favs();if(f.indexOf(id)>=0)f=f.filter(function(x){return x!=id});else f.push(id);localStorage.setItem('msbd_fav',JSON.stringify(f));renderAll();if(document.getElementById('view-saved').classList.contains('on'))renderSaved();if(document.getElementById('view-detail').classList.contains('on')&&window._detailId==id)openDetail(id,true)}
@@ -893,7 +905,7 @@ initFirebase();
    first visit, registers the service worker (assets/sw.js, or sw.js
    when a copy sits next to index.html on the host), and wires up the
    install prompt and the offline banners. */
-var PWA_CACHE='mediscan-bd-v4';
+var PWA_CACHE='mediscan-bd-v5';
 var deferredPrompt=null, pwaInstalled=false, preSaving=false, preDone=false, preOk=0, preTotal=0;
 function pwaT(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k}
 function pwaPhotoList(){var seen={},out=[];MEDS.forEach(function(m){if(m.pic&&!seen[m.pic]){seen[m.pic]=1;out.push('assets/'+m.pic)}});['assets/pack-antibiotic.webp','assets/pack-tablets.webp'].forEach(function(u){if(!seen[u]){seen[u]=1;out.push(u)}});return out}
@@ -982,7 +994,9 @@ window.addEventListener('offline',updatePwaUI);
   try{
     renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});
   }catch(e){return}
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<680?1.5:2));
+  if(!renderer.getContext())return;
+  hero.classList.add('webgl-on');
   renderer.outputEncoding=THREE.sRGBEncoding;
 
   var scene=new THREE.Scene();
@@ -1002,20 +1016,20 @@ window.addEventListener('offline',updatePwaUI);
   }
   function capsule(r,len,cTop,cBottom){
     var g=new THREE.Group();
-    var cylT=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len/2,40),mat(cTop));
+    var cylT=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len/2,28),mat(cTop));
     cylT.position.y=len/4;
-    var capT=new THREE.Mesh(new THREE.SphereGeometry(r,40,24,0,Math.PI*2,0,Math.PI/2),mat(cTop));
+    var capT=new THREE.Mesh(new THREE.SphereGeometry(r,28,18,0,Math.PI*2,0,Math.PI/2),mat(cTop));
     capT.position.y=len/2;
-    var cylB=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len/2,40),mat(cBottom));
+    var cylB=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len/2,28),mat(cBottom));
     cylB.position.y=-len/4;
-    var capB=new THREE.Mesh(new THREE.SphereGeometry(r,40,24,0,Math.PI*2,Math.PI/2,Math.PI/2),mat(cBottom));
+    var capB=new THREE.Mesh(new THREE.SphereGeometry(r,28,18,0,Math.PI*2,Math.PI/2,Math.PI/2),mat(cBottom));
     capB.position.y=-len/2;
     g.add(cylT,capT,cylB,capB);
     return g;
   }
   function tablet(r,color){
     var g=new THREE.Group();
-    var body=new THREE.Mesh(new THREE.CylinderGeometry(r,r,r*0.34,48),mat(color,0.38));
+    var body=new THREE.Mesh(new THREE.CylinderGeometry(r,r,r*0.34,36),mat(color,0.38));
     g.add(body);
     var groove=new THREE.Mesh(new THREE.BoxGeometry(r*1.5,r*0.045,r*0.1),mat(0xd8ddd2,0.5));
     groove.position.y=r*0.172;
@@ -1058,8 +1072,8 @@ window.addEventListener('offline',updatePwaUI);
     var h=hero.clientHeight||canvas.clientHeight||1;
     renderer.setSize(w,h,false);
     camera.aspect=w/h; camera.updateProjectionMatrix();
-    if(w<680){rig.position.set(0.55,0.75,0);rig.scale.setScalar(0.82);}
-    else{rig.position.set(0.4,0,0);rig.scale.setScalar(1);}
+    if(w<680){rig.position.set(0.55,0.85,0);rig.scale.setScalar(0.8);if(floaters[5])floaters[5].position.x=3.0;}
+    else{rig.position.set(0.4,0,0);rig.scale.setScalar(1);if(floaters[5])floaters[5].position.x=0.35;}
   }
   layout();
 
@@ -1122,7 +1136,76 @@ window.addEventListener('offline',updatePwaUI);
   if(reduce){layout();frame();}
 })();
 </script>
-</body>
-
+<script>
+/* ---- Scroll reveal + card 3D tilt ------------------------------------
+   Cards / symptom rows / stats fade & slide in as they enter the screen
+   (IntersectionObserver, re-armed for re-rendered grids through a
+   MutationObserver). Medicine cards get a gentle pointer tilt on
+   mouse/trackpad and a small lift on press — touch scrolling is never
+   hijacked: tilt only runs for fine pointers, press-lift uses CSS vars. */
+(function(){
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var SEL='.card,.sym,.stat';
+  if('IntersectionObserver' in window&&!reduce){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(en.isIntersecting){
+          var el=en.target;
+          el.classList.add('in');
+          io.unobserve(el);
+          setTimeout(function(){el.style.animationDelay=''},900);
+        }
+      });
+    },{threshold:0.06,rootMargin:'0px 0px -3% 0px'});
+    var arm=function(el){
+      if(el._rvArmed)return; el._rvArmed=true;
+      var sib=el.parentNode?Array.prototype.indexOf.call(el.parentNode.children,el):0;
+      el.style.animationDelay=((Math.abs(sib)%4)*45)+'ms';
+      io.observe(el);
+    };
+    var scan=function(root){
+      if(!root||root.nodeType!==1)return;
+      if(root.matches&&root.matches(SEL))arm(root);
+      if(root.querySelectorAll)root.querySelectorAll(SEL).forEach(arm);
+    };
+    scan(document.body);
+    if('MutationObserver' in window){
+      new MutationObserver(function(muts){
+        muts.forEach(function(m){
+          m.addedNodes.forEach(function(n){scan(n)});
+        });
+      }).observe(document.body,{childList:true,subtree:true});
+    }
+  }
+  /* --- 3D tilt (fine pointers) + tap lift (all pointers) --- */
+  var fine=window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  var tiltCard=null;
+  function resetVars(c){if(!c)return;c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg');c.style.setProperty('--ty','0px')}
+  if(fine&&!reduce){
+    document.addEventListener('pointermove',function(e){
+      var c=e.target&&e.target.closest?e.target.closest('.card'):null;
+      if(c!==tiltCard){resetVars(tiltCard);tiltCard=c}
+      if(!c)return;
+      var r=c.getBoundingClientRect(); if(!r.width)return;
+      var px=(e.clientX-r.left)/r.width-0.5, py=(e.clientY-r.top)/r.height-0.5;
+      c.style.setProperty('--ry',(px*7).toFixed(2)+'deg');
+      c.style.setProperty('--rx',(-py*7).toFixed(2)+'deg');
+    },{passive:true});
+    document.addEventListener('pointerout',function(e){
+      var c=e.target&&e.target.closest?e.target.closest('.card'):null;
+      if(c&&!c.contains(e.relatedTarget)){resetVars(c);if(tiltCard===c)tiltCard=null}
+    },{passive:true});
+  }
+  var pressCard=null;
+  document.addEventListener('pointerdown',function(e){
+    var c=e.target&&e.target.closest?e.target.closest('.card'):null;
+    if(!c||(e.target.closest&&e.target.closest('.fav')))return;
+    pressCard=c; c.style.setProperty('--ty','-5px');
+  },{passive:true});
+  ['pointerup','pointercancel'].forEach(function(ev){
+    document.addEventListener(ev,function(){if(pressCard){pressCard.style.setProperty('--ty','0px');pressCard=null}},{passive:true});
+  });
+})();
+</script>
 </body>
 </html>
